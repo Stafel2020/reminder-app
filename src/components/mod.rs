@@ -1,3 +1,6 @@
+//! Components module
+//! Contains code for handling app messages and logic
+
 use std::time::Duration;
 
 use dailies::{DailiesState, Daily, DailyState, dailies_page};
@@ -21,6 +24,7 @@ pub mod new_daily;
 pub mod new_timer;
 pub mod style;
 
+/// Message enum (for handling updates)
 #[derive(Clone, Debug)]
 pub enum Message {
     Ready(SaveState),
@@ -40,6 +44,7 @@ pub enum Message {
     Empty(()),
 }
 
+/// Page enum (current page and it's state)
 #[derive(Clone, Debug)]
 pub enum Page {
     Loading,
@@ -49,6 +54,7 @@ pub enum Page {
     CreateDaily(CreateDailyState),
 }
 
+/// Global app state (page, timers and dailies)
 pub struct ReminderApp {
     page: Page,
     timers: Vec<Timer>,
@@ -56,6 +62,7 @@ pub struct ReminderApp {
 }
 
 impl ReminderApp {
+    /// Initialization of the app state
     pub fn new() -> (Self, Task<Message>) {
         (
             Self {
@@ -67,10 +74,12 @@ impl ReminderApp {
         )
     }
 
+    /// Get the app title
     pub fn title(&self) -> String {
         "Напоминалка".to_string()
     }
 
+    /// Handles app updates by received messages
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Ready(state) => {
@@ -233,6 +242,7 @@ impl ReminderApp {
         }
     }
 
+    /// Displays the current page
     pub fn view(&self) -> Element<'_, Message> {
         match self.page {
             Page::Loading => main_layout(text("Загрузка...")).into(),
@@ -250,6 +260,7 @@ impl ReminderApp {
         }
     }
 
+    /// Returns app theme
     pub fn theme(&self) -> Theme {
         Theme::Dark
     }

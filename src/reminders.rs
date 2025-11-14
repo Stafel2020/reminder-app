@@ -4,6 +4,7 @@ use smol::Timer;
 use std::io::Cursor;
 use uuid::Uuid;
 
+/// Plays ping sound (`../assets/ping.mp3`) (non-blocking)
 pub fn play_sound() {
     thread::spawn(|| {
         // let (_stream, stream_handle) = OutputStream::try_default().unwrap();
@@ -22,6 +23,8 @@ pub fn play_sound() {
     .unwrap();
 }
 
+/// Sets an OS notitication
+/// For Linux and MacOS uses `notify_rust`
 #[cfg(not(target_os = "windows"))]
 pub async fn set_reminder(summary: String, duration: Duration, id: Uuid) -> Uuid {
     use notify_rust::Notification;
@@ -35,6 +38,8 @@ pub async fn set_reminder(summary: String, duration: Duration, id: Uuid) -> Uuid
     id
 }
 
+/// Sets an OS notification
+/// For windows uses `winrt_toast_reborn`
 #[cfg(target_os = "windows")]
 pub async fn set_reminder(summary: String, duration: Duration, id: Uuid) -> Uuid {
     use winrt_toast_reborn::{Toast, ToastDuration, ToastManager};

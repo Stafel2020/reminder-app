@@ -1,3 +1,6 @@
+//! New timers module
+//! Contains code for new timers page components
+
 use iced::{
     Alignment::Center,
     Element,
@@ -7,6 +10,7 @@ use iced::{
 
 use super::{Message, layout::main_layout, style::menu_button_style};
 
+/// State for new timers page
 #[derive(Default, Debug, Clone)]
 pub struct CreateTimerState {
     new_title: Option<String>,
@@ -14,31 +18,39 @@ pub struct CreateTimerState {
 }
 
 impl CreateTimerState {
+    /// Get new timer's title
     pub fn new_title(&self) -> &str {
         self.new_title.as_deref().unwrap_or("")
     }
 
+    /// Get new timer's duration
     pub fn new_duration(&self) -> &str {
         self.new_duration.as_deref().unwrap_or("")
     }
 
+    /// Take new timer's title (on finish)
     pub fn take_new_title(&mut self) -> Option<String> {
         self.new_title.take()
     }
 
+    /// Take new timer's duration (on finish)
     pub fn take_new_duration(&mut self) -> Option<String> {
         self.new_duration.take()
     }
 
+    /// Set new timer's title
     pub fn set_new_title(&mut self, title: String) {
         self.new_title = Some(title);
     }
 
+    /// Set new timer's duration
     pub fn set_new_duration(&mut self, duration: String) {
         self.new_duration = Some(duration);
     }
 }
 
+/// Page for creating new timers
+/// Contains name and duration (seconds) input fields
 pub fn create_timer_page<'a>(
     new_title: &str,
     new_duration: &str,

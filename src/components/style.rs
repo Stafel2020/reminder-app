@@ -1,3 +1,6 @@
+//! Styles module
+//! Contains styles for all application components
+
 use iced::{
     Background, Color, Font, Theme,
     font::{Family, Stretch, Style, Weight},

@@ -1,3 +1,6 @@
+//! Layout module
+//! Contains code for main page layout
+
 use iced::{
     Alignment::Center,
     Element,
@@ -12,6 +15,9 @@ use super::{
     style::menu_button_style,
 };
 
+/// The main layout of all pages
+/// Provides page navigation
+/// The passed component is inside a scrollable container
 pub fn main_layout<'a, I>(inner: I) -> Scrollable<'a, Message>
 where
     I: Into<Element<'a, Message>>,

@@ -12,6 +12,7 @@ use crate::{
     timer::Timer,
 };
 
+/// State of all the timers and dailies in an application
 #[derive(Serialize, Deserialize, Default, Debug, Clone)]
 pub struct SaveState {
     timers: Vec<Timer>,
@@ -19,6 +20,9 @@ pub struct SaveState {
 }
 
 impl SaveState {
+    /// Creates a new `SaveState`
+    /// Reads state from a file
+    /// If any dailies are overdue, refreshes them and saves into a file
     pub async fn new() -> Self {
         let mut state = Self::read_from_file().await;
 
@@ -39,20 +43,25 @@ impl SaveState {
         state
     }
 
+    /// Creates state from timers and dailies vectors
     pub fn from_raw(timers: Vec<Timer>, dailies: Vec<Daily>) -> Self {
         Self { timers, dailies }
     }
 
+    /// Get timers
     pub fn timers(&self) -> &Vec<Timer> {
         &self.timers
     }
 
+    /// Get dailies
     pub fn dailies(&self) -> &Vec<Daily> {
         &self.dailies
     }
 
+    /// Reads state from `remider-app.toml`
+    /// If there is no file, uses the dafault values and saves a file
     async fn read_from_file() -> Self {
-        let mut file = match File::open("timers.toml").await {
+        let mut file = match File::open("remider-app.toml").await {
             Ok(file) => file,
             Err(_) => {
                 let timers = vec![
@@ -278,7 +287,7 @@ impl SaveState {
 
                 Self { timers, dailies }.save_to_file().await;
 
-                File::open("timers.toml").await.unwrap()
+                File::open("remider-app.toml").await.unwrap()
             }
         };
 
@@ -289,7 +298,7 @@ impl SaveState {
         match toml::from_str(&contents) {
             Ok(data) => data,
             Err(_) => {
-                File::create("timers.toml")
+                File::create("remider-app.toml")
                     .await
                     .unwrap()
                     .write_all(&[])
@@ -301,10 +310,11 @@ impl SaveState {
         }
     }
 
+    /// Saves the state to a `remider-app.toml` file
     pub async fn save_to_file(self) {
         let str = toml::to_string(&self).unwrap();
 
-        let mut file = File::create("timers.toml").await.unwrap();
+        let mut file = File::create("remider-app.toml").await.unwrap();
         file.write_all(str.as_bytes()).await.unwrap();
     }
 }

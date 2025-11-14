@@ -1,3 +1,6 @@
+//! Home module
+//! Contains code for home page components
+
 use iced::{
     Alignment::Center,
     Element,
@@ -13,9 +16,16 @@ use super::{
     style::{timer_button_finished_style, timer_button_ready_style, timer_button_running_style},
 };
 
+/// HomeState left empty for future extension
 #[derive(Clone, Default, Debug)]
 pub struct HomeState {}
 
+/// Home page widget with a column view for timers
+/// Click on timer card to start it
+/// When ready, timer is orange
+/// When running, timer is green
+/// When finished, timer is red
+/// Each timer has a delete button
 pub fn home_page<'a>(timers: &'a [Timer]) -> impl Into<Element<'a, Message>> {
     let timers_column = column(timers.iter().map(|timer| {
         let delete_button = button("X")

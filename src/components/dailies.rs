@@ -1,3 +1,6 @@
+//! Dailies module
+//! Contains code for daily page components
+
 use iced::{
     Element,
     Length::Fill,
@@ -17,6 +20,7 @@ use super::{
     },
 };
 
+/// Dailies struct
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Daily {
     id: Uuid,
@@ -26,6 +30,7 @@ pub struct Daily {
     state: DailyState,
 }
 
+/// States of a daily task
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub enum DailyState {
     #[default]
@@ -34,6 +39,7 @@ pub enum DailyState {
 }
 
 impl Daily {
+    /// Create a new daily
     pub fn new(name: String, category: String, subcategory: Option<String>) -> Self {
         Daily {
             id: Uuid::new_v4(),
@@ -44,34 +50,43 @@ impl Daily {
         }
     }
 
+    /// Get daily UUID
     pub fn uuid(&self) -> &Uuid {
         &self.id
     }
 
+    /// Get daily name
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// Get daily category
     pub fn category(&self) -> &str {
         &self.category
     }
 
+    /// Get daily subcategory
     pub fn subcategory(&self) -> Option<&str> {
         self.subcategory.as_deref()
     }
 
+    /// Get daily current state
     pub fn state(&self) -> &DailyState {
         &self.state
     }
 
+    /// Set state of a daily task
     pub fn set_state(&mut self, state: DailyState) {
         self.state = state;
     }
 }
 
+/// DailiesState left empty for future extension
 #[derive(Default, Debug, Clone)]
 pub struct DailiesState {}
 
+/// Dailies page widget with column view
+/// Dailies are grouped by category
 pub fn dailies_page(dailies: &[Daily]) -> impl Into<Element<'_, Message>> {
     let dailies_column = column(
         dailies
@@ -86,6 +101,8 @@ pub fn dailies_page(dailies: &[Daily]) -> impl Into<Element<'_, Message>> {
     main_layout(dailies_column)
 }
 
+/// Dailies category widget with column view
+/// Dailies are further grouped by subcategory
 fn dailies_category<'a>(
     category: &'a str,
     dailies: Vec<&'a Daily>,
@@ -108,6 +125,8 @@ fn dailies_category<'a>(
         .spacing(4)
 }
 
+/// Dailies subcategory widget with column view
+/// Displays a `daily_card` for each daily
 fn dailies_subcategory<'a>(
     subcategory: Option<&'a str>,
     dailies: Vec<&'a Daily>,
@@ -119,6 +138,9 @@ fn dailies_subcategory<'a>(
     col.push(column(dailies.into_iter().map(daily_card).map(|d| d.into())).spacing(8))
 }
 
+/// Daily card widget
+/// Click on the card to change it's status
+/// Each card contains a delete button
 fn daily_card(daily: &Daily) -> impl Into<Element<'_, Message>> {
     let is_checked = matches!(daily.state(), DailyState::Finished(_));
     let button_style = match is_checked {

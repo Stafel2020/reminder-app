@@ -1,3 +1,8 @@
+//! # Dailies Component
+//!
+//! Manages daily tasks (dailies) with categories and subcategories.
+//! Provides functionality to mark tasks as completed and track completion timestamps.
+
 use iced::{
     Element,
     Length::Fill,
@@ -17,6 +22,7 @@ use super::{
     },
 };
 
+/// Represents a daily task with category, subcategory, and completion state.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Daily {
     id: Uuid,
@@ -26,6 +32,8 @@ pub struct Daily {
     state: DailyState,
 }
 
+/// Represents the completion state of a daily task.
+/// Unfinished tasks have no timestamp, finished tasks include completion time.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub enum DailyState {
     #[default]
@@ -34,6 +42,7 @@ pub enum DailyState {
 }
 
 impl Daily {
+    /// Creates a new Daily task with the given name, category, and optional subcategory.
     pub fn new(name: String, category: String, subcategory: Option<String>) -> Self {
         Daily {
             id: Uuid::new_v4(),
@@ -44,34 +53,42 @@ impl Daily {
         }
     }
 
+    /// Returns the unique UUID of the daily task.
     pub fn uuid(&self) -> &Uuid {
         &self.id
     }
 
+    /// Returns the name of the daily task.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// Returns the category of the daily task.
     pub fn category(&self) -> &str {
         &self.category
     }
 
+    /// Returns the subcategory of the daily task, if any.
     pub fn subcategory(&self) -> Option<&str> {
         self.subcategory.as_deref()
     }
 
+    /// Returns the current state of the daily task.
     pub fn state(&self) -> &DailyState {
         &self.state
     }
 
+    /// Sets the state of the daily task.
     pub fn set_state(&mut self, state: DailyState) {
         self.state = state;
     }
 }
 
+/// State for the dailies page. Currently empty but kept for future extensibility.
 #[derive(Default, Debug, Clone)]
 pub struct DailiesState {}
 
+/// Renders the dailies page displaying all daily tasks grouped by category and subcategory.
 pub fn dailies_page(dailies: &[Daily]) -> impl Into<Element<'_, Message>> {
     let dailies_column = column(
         dailies
@@ -86,6 +103,7 @@ pub fn dailies_page(dailies: &[Daily]) -> impl Into<Element<'_, Message>> {
     main_layout(dailies_column)
 }
 
+/// Renders a category section containing all dailies in that category, grouped by subcategory.
 fn dailies_category<'a>(
     category: &'a str,
     dailies: Vec<&'a Daily>,
@@ -108,6 +126,7 @@ fn dailies_category<'a>(
         .spacing(4)
 }
 
+/// Renders a subcategory section containing all dailies in that subcategory.
 fn dailies_subcategory<'a>(
     subcategory: Option<&'a str>,
     dailies: Vec<&'a Daily>,
@@ -119,6 +138,7 @@ fn dailies_subcategory<'a>(
     col.push(column(dailies.into_iter().map(daily_card).map(|d| d.into())).spacing(8))
 }
 
+/// Renders an individual daily task card with completion toggle and delete button.
 fn daily_card(daily: &Daily) -> impl Into<Element<'_, Message>> {
     let is_checked = matches!(daily.state(), DailyState::Finished(_));
     let button_style = match is_checked {

@@ -1,3 +1,7 @@
+//! # New Timer Component
+//!
+//! Provides the UI for creating new timers, including input fields for title and duration.
+
 use iced::{
     Alignment::Center,
     Element,
@@ -7,6 +11,7 @@ use iced::{
 
 use super::{Message, layout::main_layout, style::menu_button_style};
 
+/// State for the create timer page, holding the current input values.
 #[derive(Default, Debug, Clone)]
 pub struct CreateTimerState {
     new_title: Option<String>,
@@ -14,31 +19,38 @@ pub struct CreateTimerState {
 }
 
 impl CreateTimerState {
+    /// Returns the current title input value, or empty string if none.
     pub fn new_title(&self) -> &str {
         self.new_title.as_deref().unwrap_or("")
     }
 
+    /// Returns the current duration input value, or empty string if none.
     pub fn new_duration(&self) -> &str {
         self.new_duration.as_deref().unwrap_or("")
     }
 
+    /// Takes ownership of the title input, clearing it from state.
     pub fn take_new_title(&mut self) -> Option<String> {
         self.new_title.take()
     }
 
+    /// Takes ownership of the duration input, clearing it from state.
     pub fn take_new_duration(&mut self) -> Option<String> {
         self.new_duration.take()
     }
 
+    /// Sets the title input value.
     pub fn set_new_title(&mut self, title: String) {
         self.new_title = Some(title);
     }
 
+    /// Sets the duration input value.
     pub fn set_new_duration(&mut self, duration: String) {
         self.new_duration = Some(duration);
     }
 }
 
+/// Renders the create timer page with input fields for title and duration, and a submit button.
 pub fn create_timer_page<'a>(
     new_title: &str,
     new_duration: &str,

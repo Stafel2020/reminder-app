@@ -1,3 +1,8 @@
+//! # Components Module
+//!
+//! Contains all UI components and state management for the reminder application.
+//! This module defines the main application structure, message types, and page navigation.
+
 use std::time::Duration;
 
 use dailies::{DailiesState, Daily, DailyState, dailies_page};
@@ -21,34 +26,58 @@ pub mod new_daily;
 pub mod new_timer;
 pub mod style;
 
+/// Messages that can be sent to update the application state.
+/// These represent all possible user interactions and system events.
 #[derive(Clone, Debug)]
 pub enum Message {
+    /// Application has finished loading saved state
     Ready(SaveState),
+    /// Navigate to a different page
     ChangePage(Page),
+    /// Start a timer with the given UUID and timer data
     SetTimer(Uuid, Timer),
+    /// Timer with the given UUID has finished
     TimerFinished(Uuid),
+    /// Change the state of a daily task
     ChangeDailyState(Uuid, DailyState),
+    /// Remove a timer
     RemoveTimer(Uuid),
+    /// Update the title input for new timer
     NewTimerTitle(String),
+    /// Update the duration input for new timer
     NewTimerDuration(String),
+    /// Add a new timer
     AddTimer,
+    /// Remove a daily task
     RemoveDaily(Uuid),
+    /// Update the title input for new daily
     NewDailyTitle(String),
+    /// Update the category input for new daily
     NewDailyCategory(String),
+    /// Update the subcategory input for new daily
     NewDailySubcategory(String),
+    /// Add a new daily task
     AddDaily,
+    /// Empty message for async operations
     Empty(()),
 }
 
+/// Represents the different pages/screens in the application.
 #[derive(Clone, Debug)]
 pub enum Page {
+    /// Loading screen while application initializes
     Loading,
+    /// Home page showing all timers
     Home(HomeState),
+    /// Page for creating a new timer
     CreateTimer(CreateTimerState),
+    /// Page showing all daily tasks
     Dailies(DailiesState),
+    /// Page for creating a new daily task
     CreateDaily(CreateDailyState),
 }
 
+/// The main application struct that holds the current page and all application data.
 pub struct ReminderApp {
     page: Page,
     timers: Vec<Timer>,
@@ -56,6 +85,7 @@ pub struct ReminderApp {
 }
 
 impl ReminderApp {
+    /// Creates a new ReminderApp instance and returns it with an initial task to load saved state.
     pub fn new() -> (Self, Task<Message>) {
         (
             Self {
@@ -67,10 +97,12 @@ impl ReminderApp {
         )
     }
 
+    /// Returns the title of the application window.
     pub fn title(&self) -> String {
         "Напоминалка".to_string()
     }
 
+    /// Updates the application state based on the given message and returns any tasks to perform.
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Ready(state) => {
@@ -233,6 +265,7 @@ impl ReminderApp {
         }
     }
 
+    /// Renders the current page of the application as an Element.
     pub fn view(&self) -> Element<'_, Message> {
         match self.page {
             Page::Loading => main_layout(text("Загрузка...")).into(),
@@ -250,11 +283,13 @@ impl ReminderApp {
         }
     }
 
+    /// Returns the theme to use for the application.
     pub fn theme(&self) -> Theme {
         Theme::Dark
     }
 }
 
+/// Converts a string to an Option<String>, returning None for empty strings.
 fn string_to_option(s: String) -> Option<String> {
     if s.is_empty() { None } else { Some(s) }
 }

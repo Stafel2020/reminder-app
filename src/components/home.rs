@@ -1,3 +1,8 @@
+//! # Home Component
+//!
+//! Displays the home page with all timers, allowing users to start, stop, and delete timers.
+//! Each timer is shown as a button with visual styling based on its current state.
+
 use iced::{
     Alignment::Center,
     Element,
@@ -13,9 +18,12 @@ use super::{
     style::{timer_button_finished_style, timer_button_ready_style, timer_button_running_style},
 };
 
+/// State for the home page. Currently empty but kept for future extensibility.
 #[derive(Clone, Default, Debug)]
 pub struct HomeState {}
 
+/// Renders the home page displaying all timers in a column layout.
+/// Each timer has a delete button and a start/stop button with appropriate styling.
 pub fn home_page<'a>(timers: &'a [Timer]) -> impl Into<Element<'a, Message>> {
     let timers_column = column(timers.iter().map(|timer| {
         let delete_button = button("X")

@@ -1,3 +1,8 @@
+//! # Layout Component
+//!
+//! Provides the main layout structure for the application, including navigation buttons
+//! and a scrollable container for page content.
+
 use iced::{
     Alignment::Center,
     Element,
@@ -12,6 +17,9 @@ use super::{
     style::menu_button_style,
 };
 
+/// Creates the main layout with navigation buttons and scrollable content area.
+/// The layout includes buttons for navigating between different pages and wraps
+/// the provided inner content in a scrollable container.
 pub fn main_layout<'a, I>(inner: I) -> Scrollable<'a, Message>
 where
     I: Into<Element<'a, Message>>,

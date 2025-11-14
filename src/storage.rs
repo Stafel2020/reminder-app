@@ -1,3 +1,8 @@
+//! # Storage Module
+//!
+//! Handles persistence of application state including timers and daily tasks.
+//! Uses TOML format for serialization and provides automatic reset of completed dailies.
+
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -12,6 +17,8 @@ use crate::{
     timer::Timer,
 };
 
+/// Represents the complete application state that can be saved to and loaded from disk.
+/// Contains all timers and daily tasks with their current states.
 #[derive(Serialize, Deserialize, Default, Debug, Clone)]
 pub struct SaveState {
     timers: Vec<Timer>,
@@ -19,6 +26,8 @@ pub struct SaveState {
 }
 
 impl SaveState {
+    /// Creates a new SaveState by loading from file and resetting completed dailies if a new day has started.
+    /// Automatically saves the updated state if any dailies were reset.
     pub async fn new() -> Self {
         let mut state = Self::read_from_file().await;
 
@@ -39,22 +48,29 @@ impl SaveState {
         state
     }
 
+    /// Creates a SaveState from raw timer and daily vectors.
     pub fn from_raw(timers: Vec<Timer>, dailies: Vec<Daily>) -> Self {
         Self { timers, dailies }
     }
 
+    /// Returns a reference to the vector of timers.
     pub fn timers(&self) -> &Vec<Timer> {
         &self.timers
     }
 
+    /// Returns a reference to the vector of daily tasks.
     pub fn dailies(&self) -> &Vec<Daily> {
         &self.dailies
     }
 
+    /// Reads the application state from the "remider-app.toml" file.
+    /// If the file doesn't exist, creates default timers and dailies and saves them.
+    /// Returns the deserialized SaveState or default if parsing fails.
     async fn read_from_file() -> Self {
-        let mut file = match File::open("timers.toml").await {
+        let mut file = match File::open("remider-app.toml").await {
             Ok(file) => file,
             Err(_) => {
+                // Default timers for the application
                 let timers = vec![
                     Timer::new("Схемы".to_string(), Duration::from_secs(14400)),
                     Timer::new("Сутенерство".to_string(), Duration::from_secs(7200)),
@@ -65,8 +81,9 @@ impl SaveState {
                     Timer::new("Фарм почты".to_string(), Duration::from_secs(600)),
                 ];
 
+                // Default daily tasks
                 let dailies = vec![
-                    // Собрания клубов
+                    // Club meetings
                     Daily::new(
                         "Собрание Merryweather".to_string(),
                         "Собрания клубов".to_string(),
@@ -87,7 +104,7 @@ impl SaveState {
                         "Собрания клубов".to_string(),
                         None,
                     ),
-                    // Ежедневные задания BP
+                    // Daily BP tasks
                     Daily::new(
                         "3 часа в онлайне".to_string(),
                         "Ежедневные задания BP".to_string(),
@@ -213,7 +230,7 @@ impl SaveState {
                         "Ежедневные задания BP".to_string(),
                         None,
                     ),
-                    // Фракционные задания BP
+                    // Faction BP tasks
                     Daily::new(
                         "7 закрашенных граффити".to_string(),
                         "Фракционные задания BP".to_string(),
@@ -278,7 +295,7 @@ impl SaveState {
 
                 Self { timers, dailies }.save_to_file().await;
 
-                File::open("timers.toml").await.unwrap()
+                File::open("remider-app.toml").await.unwrap()
             }
         };
 
@@ -289,7 +306,7 @@ impl SaveState {
         match toml::from_str(&contents) {
             Ok(data) => data,
             Err(_) => {
-                File::create("timers.toml")
+                File::create("remider-app.toml")
                     .await
                     .unwrap()
                     .write_all(&[])
@@ -301,10 +318,11 @@ impl SaveState {
         }
     }
 
+    /// Saves the current SaveState to the "remider-app.toml" file in TOML format.
     pub async fn save_to_file(self) {
         let str = toml::to_string(&self).unwrap();
 
-        let mut file = File::create("timers.toml").await.unwrap();
+        let mut file = File::create("remider-app.toml").await.unwrap();
         file.write_all(str.as_bytes()).await.unwrap();
     }
 }

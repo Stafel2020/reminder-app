@@ -1,3 +1,7 @@
+//! # New Daily Component
+//!
+//! Provides the UI for creating new daily tasks, including input fields for title, category, and subcategory.
+
 use iced::{
     Alignment::Center,
     Element,
@@ -7,6 +11,7 @@ use iced::{
 
 use super::{Message, layout::main_layout, style::menu_button_style};
 
+/// State for the create daily page, holding the current input values.
 #[derive(Default, Debug, Clone)]
 pub struct CreateDailyState {
     new_title: Option<String>,
@@ -15,43 +20,53 @@ pub struct CreateDailyState {
 }
 
 impl CreateDailyState {
+    /// Returns the current title input value, or empty string if none.
     pub fn new_title(&self) -> &str {
         self.new_title.as_deref().unwrap_or("")
     }
 
+    /// Returns the current category input value, or empty string if none.
     pub fn new_category(&self) -> &str {
         self.new_category.as_deref().unwrap_or("")
     }
 
+    /// Returns the current subcategory input value, if any.
     pub fn new_subcategory(&self) -> Option<&str> {
         self.new_subcategory.as_deref()
     }
 
+    /// Takes ownership of the title input, clearing it from state.
     pub fn take_new_title(&mut self) -> Option<String> {
         self.new_title.take()
     }
 
+    /// Takes ownership of the category input, clearing it from state.
     pub fn take_new_category(&mut self) -> Option<String> {
         self.new_category.take()
     }
 
+    /// Takes ownership of the subcategory input, clearing it from state.
     pub fn take_new_subcategory(&mut self) -> Option<String> {
         self.new_subcategory.take()
     }
 
+    /// Sets the title input value.
     pub fn set_new_title(&mut self, title: String) {
         self.new_title = Some(title);
     }
 
+    /// Sets the category input value.
     pub fn set_new_category(&mut self, category: String) {
         self.new_category = Some(category);
     }
 
+    /// Sets the subcategory input value.
     pub fn set_new_subcategory(&mut self, subcategory: Option<String>) {
         self.new_subcategory = subcategory;
     }
 }
 
+/// Renders the create daily page with input fields for title, category, and subcategory, and a submit button.
 pub fn create_daily_page<'a>(
     new_title: &str,
     new_category: &str,
@@ -77,7 +92,7 @@ pub fn create_daily_page<'a>(
         .on_press(Message::AddDaily)
         .style(menu_button_style);
 
-    let new_timer_column = Column::new()
+    let new_daily_column = Column::new()
         .spacing(16)
         .align_x(Center)
         .max_width(420)
@@ -89,5 +104,5 @@ pub fn create_daily_page<'a>(
         .push(subcategory_input)
         .push(submit_button);
 
-    main_layout(new_timer_column)
+    main_layout(new_daily_column)
 }
